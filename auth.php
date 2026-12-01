@@ -220,7 +220,7 @@ function perfil_de_cadastro(?string $param): string
 
 function cadastro_exige_convite(string $perfil): bool
 {
-    // Somente o administrador autoriza: TODOS os perfis exigem o código.
+    // Mantido por compatibilidade com código antigo; o cadastro público não usa convites.
     return in_array(normalizar_perfil($perfil), perfis_validos(), true);
 }
 

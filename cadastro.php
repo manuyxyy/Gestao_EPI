@@ -2,10 +2,9 @@
 /**
  * Cadastro de novos usuários do EpiSafe.
  *
- * O perfil NUNCA é aceito pelo formulário: ele é fixado pelo link de cadastro
- * (?perfil=almoxarifado|gestor|administrador). A conta é criada aguardando
- * autorização e a pessoa é levada à tela onde informa o código gerado somente
- * pelo administrador. O gestor não autoriza ninguém.
+ * Cadastro em duas telas: nesta etapa os dados são informados; na próxima,
+ * a pessoa apenas confirma que os dados estão corretos. O perfil é fixado
+ * pelo link (?perfil=almoxarifado|gestor|administrador) e não é aceito via POST.
  */
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/acessibilidade.php';
@@ -48,8 +47,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ((int)$existe->fetchColumn() > 0) {
                 $erro = 'Já existe uma conta cadastrada com esse e-mail.';
             } else {
-                // A conta nasce aguardando autorização; o acesso só é liberado
-                // depois que o código gerado pelo administrador for validado.
                 $stmt = $pdo->prepare("
                     INSERT INTO usuarios
                         (nome, email, senha, tipo_acesso, funcao, setor, telefone, status)
@@ -67,11 +64,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $_SESSION['cadastro_pendente'] = [
                     'id'     => (int)$pdo->lastInsertId(),
+                    'nome'   => $nome,
                     'email'  => $email,
                     'perfil' => $perfilDestino,
                 ];
 
-                redirecionar('autorizacao.php');
+                redirecionar('cadastro_confirmacao.php');
             }
         } catch (PDOException $e) {
             error_log('Falha no cadastro de usuário: ' . $e->getMessage());
@@ -84,9 +82,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $opcoesCadastro = [
-    'almoxarifado'   => ['Almoxarifado', 'Estoque, entregas e movimentações', 'Autorização do adm'],
-    'gestor'         => ['Gestor', 'Relatórios, validade e indicadores', 'Autorização do adm'],
-    'administrador'  => ['Administrador', 'Acesso completo ao sistema', 'Autorização do adm'],
+    'almoxarifado'   => ['Almoxarifado', 'Estoque, entregas e movimentações', 'Confirmação de dados'],
+    'gestor'         => ['Gestor', 'Relatórios, validade e indicadores', 'Confirmação de dados'],
+    'administrador'  => ['Administrador', 'Acesso completo ao sistema', 'Confirmação de dados'],
 ];
 $perfilAtivo = mb_strtolower($perfilDestino);
 ?>
@@ -127,7 +125,7 @@ $perfilAtivo = mb_strtolower($perfilDestino);
                 <span>Epi<span>Safe</span></span>
             </a>
             <h1>Criar conta</h1>
-            <p>Escolha sua área. Depois você informará o código de autorização gerado pelo administrador.</p>
+            <p>Escolha sua área. Revise os dados na próxima tela para concluir a criação da conta.</p>
         </header>
 
         <div class="cadastro-perfis" role="group" aria-label="Área do cadastro">
@@ -240,7 +238,7 @@ $perfilAtivo = mb_strtolower($perfilDestino);
             <p class="field-help senha-ajuda">Use pelo menos 8 caracteres. A senha é gravada criptografada no banco.</p>
 
             <p class="field-help cadastro-setor-fixo">
-                Etapa 1 de 2: após criar a conta, você será encaminhado para informar o código de autorização.
+                Etapa 1 de 2: informe seus dados. Na próxima tela você apenas confirma e sua conta é liberada.
             </p>
 
             <button type="submit" class="btn-login">
@@ -262,7 +260,7 @@ $perfilAtivo = mb_strtolower($perfilDestino);
                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             </svg>
-            <span>Conexão protegida · autorização emitida somente pelo administrador</span>
+            <span>Conexão protegida · senhas criptografadas</span>
         </div>
     </div>
 </main>
