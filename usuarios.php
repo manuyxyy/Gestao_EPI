@@ -396,7 +396,7 @@ cabecalho(
                        value="<?= h($editando['nome']) ?>">
             </div>
 
-            <div>
+            <div class="email">
                 <label for="edit-email">E-mail <span class="obrigatorio">*</span></label>
                 <input id="edit-email" type="email" name="email" required maxlength="100"
                        value="<?= h($editando['email']) ?>">
@@ -459,7 +459,7 @@ cabecalho(
             </div>
         </div>
 
-        <form method="POST" class="form-grid" autocomplete="off">
+        <form method="POST" class="form-grid form-usuario-novo" autocomplete="off">
             <?= csrf_campo() ?>
             <input type="hidden" name="acao" value="criar">
 
@@ -469,24 +469,7 @@ cabecalho(
                        placeholder="Ex.: Maria Silva Santos">
             </div>
 
-            <div>
-                <label for="email">E-mail <span class="obrigatorio">*</span></label>
-                <input id="email" type="email" name="email" required maxlength="100"
-                       placeholder="maria@empresa.com.br" autocomplete="off">
-                <p class="ajuda">Será o login de acesso ao sistema.</p>
-            </div>
-
-            <div>
-                <label for="senha">Senha inicial <span class="obrigatorio">*</span></label>
-                <div class="campo-senha">
-                    <input id="senha" type="password" name="senha" required minlength="8"
-                           autocomplete="new-password" placeholder="Mínimo 8 caracteres">
-                    <button type="button" class="ver-senha" data-toggle-senha="senha"
-                            aria-label="Mostrar senha"><?= icone('olho', 17) ?></button>
-                </div>
-            </div>
-
-            <div>
+            <div class="campo-perfil">
                 <label for="tipo_acesso">Perfil de acesso <span class="obrigatorio">*</span></label>
                 <select id="tipo_acesso" name="tipo_acesso" required>
                     <?php foreach (perfis_validos() as $perfil): ?>
@@ -502,7 +485,24 @@ cabecalho(
                 </p>
             </div>
 
-            <div>
+            <div class="email">
+                <label for="email">E-mail <span class="obrigatorio">*</span></label>
+                <input id="email" type="email" name="email" required maxlength="100"
+                       placeholder="maria@empresa.com.br" autocomplete="off">
+                <p class="ajuda">Será o login de acesso ao sistema.</p>
+            </div>
+
+            <div class="senha">
+                <label for="senha">Senha inicial <span class="obrigatorio">*</span></label>
+                <div class="campo-senha">
+                    <input id="senha" type="password" name="senha" required minlength="8"
+                           autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+                    <button type="button" class="ver-senha" data-toggle-senha="senha"
+                            aria-label="Mostrar senha"><?= icone('olho', 17) ?></button>
+                </div>
+            </div>
+
+            <div class="setor">
                 <label for="setor">Setor</label>
                 <input id="setor" name="setor" maxlength="100" placeholder="Ex.: Produção">
             </div>

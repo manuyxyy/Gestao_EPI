@@ -205,7 +205,7 @@ if ($bloqueio > 0) {
                 Ainda não tem cadastro?
                 <a class="login-link" href="cadastro.php?perfil=almoxarifado">Criar conta — Almoxarifado</a>
                 <span class="login-foot-areas">
-                    Crie a conta com e-mail e senha e confirme os dados na tela seguinte.
+                    Crie a conta com e-mail e senha; ela é salva no banco e você já entra no sistema.
                     Outras áreas:
                     <a class="login-link" href="cadastro.php?perfil=gestor">Gestor</a> ·
                     <a class="login-link" href="cadastro.php?perfil=administrador">Administrador</a>

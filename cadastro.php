@@ -2,9 +2,10 @@
 /**
  * Cadastro de novos usuários do EpiSafe.
  *
- * Cadastro em duas telas: nesta etapa os dados são informados; na próxima,
- * a pessoa apenas confirma que os dados estão corretos. O perfil é fixado
- * pelo link (?perfil=almoxarifado|gestor|administrador) e não é aceito via POST.
+ * O cadastro é feito em uma única etapa: ao enviar o formulário a conta já é
+ * gravada como ativa no banco de dados e a pessoa entra no sistema. O perfil
+ * é fixado pelo link (?perfil=almoxarifado|gestor|administrador) e não é
+ * aceito via POST.
  */
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/acessibilidade.php';
@@ -41,16 +42,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         global $pdo;
 
         try {
-            $existe = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE email = ?");
+            $existe = $pdo->prepare("SELECT id, status FROM usuarios WHERE email = ? LIMIT 1");
             $existe->execute([$email]);
+            $conta = $existe->fetch();
 
-            if ((int)$existe->fetchColumn() > 0) {
-                $erro = 'Já existe uma conta cadastrada com esse e-mail.';
+            if ($conta) {
+                $erro = status_ativo($conta['status'] ?? '')
+                    ? 'Já existe uma conta ativa com esse e-mail. Faça login para continuar.'
+                    : 'Já existe uma conta com esse e-mail, mas ela está inativa. Peça ao administrador para reativá-la.';
             } else {
+                // A conta já é criada ativa e fica gravada no banco de dados.
+                // Assim, nada depende da sessão do navegador para ser concluído.
                 $stmt = $pdo->prepare("
                     INSERT INTO usuarios
                         (nome, email, senha, tipo_acesso, funcao, setor, telefone, status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'Inativo')
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'Ativo')
                 ");
                 $stmt->execute([
                     $nome,
@@ -62,14 +68,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $telefone !== '' ? $telefone : null,
                 ]);
 
-                $_SESSION['cadastro_pendente'] = [
-                    'id'     => (int)$pdo->lastInsertId(),
-                    'nome'   => $nome,
-                    'email'  => $email,
-                    'perfil' => $perfilDestino,
-                ];
+                $novoId = (int)$pdo->lastInsertId();
 
-                redirecionar('cadastro_confirmacao.php');
+                $novo = $pdo->prepare("SELECT * FROM usuarios WHERE id = ? LIMIT 1");
+                $novo->execute([$novoId]);
+                $usuario = $novo->fetch();
+
+                if (!$usuario) {
+                    throw new RuntimeException('Conta criada, mas não foi possível carregar os dados.');
+                }
+
+                iniciar_sessao_usuario($usuario);
+
+                flash('sucesso', 'Conta criada e salva no banco de dados. Bem-vindo(a) ao EpiSafe!');
+                redirecionar(pagina_inicial());
             }
         } catch (PDOException $e) {
             error_log('Falha no cadastro de usuário: ' . $e->getMessage());
@@ -77,14 +89,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erro = ((string)$e->getCode() === '23000')
                 ? 'Já existe uma conta cadastrada com esse e-mail.'
                 : 'Não foi possível concluir o cadastro. Verifique os dados e tente novamente.';
+        } catch (RuntimeException $e) {
+            error_log('Falha ao iniciar sessão após cadastro: ' . $e->getMessage());
+            $erro = 'Conta criada, mas não foi possível entrar automaticamente. Faça login.';
         }
     }
 }
 
 $opcoesCadastro = [
-    'almoxarifado'   => ['Almoxarifado', 'Estoque, entregas e movimentações', 'Confirmação de dados'],
-    'gestor'         => ['Gestor', 'Relatórios, validade e indicadores', 'Confirmação de dados'],
-    'administrador'  => ['Administrador', 'Acesso completo ao sistema', 'Confirmação de dados'],
+    'almoxarifado'   => ['Almoxarifado', 'Estoque, entregas e movimentações', 'Acesso imediato'],
+    'gestor'         => ['Gestor', 'Relatórios, validade e indicadores', 'Acesso imediato'],
+    'administrador'  => ['Administrador', 'Acesso completo ao sistema', 'Acesso imediato'],
 ];
 $perfilAtivo = mb_strtolower($perfilDestino);
 ?>
@@ -238,11 +253,11 @@ $perfilAtivo = mb_strtolower($perfilDestino);
             <p class="field-help senha-ajuda">Use pelo menos 8 caracteres. A senha é gravada criptografada no banco.</p>
 
             <p class="field-help cadastro-setor-fixo">
-                Etapa 1 de 2: informe seus dados. Na próxima tela você apenas confirma e sua conta é liberada.
+                Ao criar a conta, seus dados são gravados no banco de dados e você já entra no sistema.
             </p>
 
             <button type="submit" class="btn-login">
-                Criar conta e continuar
+                Criar conta e entrar
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>

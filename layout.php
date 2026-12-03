@@ -572,6 +572,22 @@ a{color:var(--marca-600)}
     align-items:end;
 }
 .form-grid .campo-largo{grid-column:1/-1}
+/* Formulário "Novo usuário": 5 campos na mesma linha, alinhados pelo topo.
+   (O .form-grid padrão usa align-items:end, o que desalinha campos com texto de ajuda.) */
+.form-grid.form-usuario-novo{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:start;
+}
+.form-grid.form-usuario-novo > div{grid-column:span 1}
+.form-grid.form-usuario-novo > .campo-largo{grid-column:1/-1}
+.form-grid.form-usuario-novo > .campo-perfil{grid-column:1/3}
+@media (max-width:1100px){
+    .form-grid.form-usuario-novo{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .form-grid.form-usuario-novo > .campo-perfil{grid-column:1/-1}
+}
+@media (max-width:600px){
+    .form-grid.form-usuario-novo{grid-template-columns:1fr}
+}
 .form-grid label{display:block;margin-bottom:6px;font-size:13.5px;font-weight:600;color:var(--tinta)}
 .form-grid label .obrigatorio{color:var(--vermelho);margin-left:2px}
 .form-grid input,.form-grid select,.form-grid textarea{
