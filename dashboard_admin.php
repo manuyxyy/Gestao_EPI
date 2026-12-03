@@ -41,7 +41,7 @@ $ultimas = buscar_todos($pdo, "
 
 /* ---------------------------------------------------------------- Estoque crítico */
 $estoqueCritico = buscar_todos($pdo, "
-    SELECT e.nome, e.numero_ca AS ca, s.quantidade, s.quantidade_minima
+    SELECT e.id AS id_epi, e.nome, e.numero_ca AS ca, s.quantidade, s.quantidade_minima
     FROM estoque s
     INNER JOIN epis e ON e.id = s.id_epi
     WHERE s.quantidade <= s.quantidade_minima
@@ -219,7 +219,13 @@ cabecalho(
                                     · mínimo <?= h($item['quantidade_minima']) ?>
                                 </small>
                             </span>
-                            <a class="botao botao-sec botao-sm" href="estoque.php">Repor</a>
+                            <?php if (perfil_pode_acessar('estoque.php')): ?>
+                                <a class="botao botao-sec botao-sm"
+                                   href="estoque.php?epi=<?= (int)$item['id_epi'] ?>#ajustar">Repor</a>
+                            <?php else: ?>
+                                <a class="botao botao-sec botao-sm"
+                                   href="solicitacoes.php?epi=<?= (int)$item['id_epi'] ?>">Solicitar</a>
+                            <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>

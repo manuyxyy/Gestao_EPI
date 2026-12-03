@@ -73,6 +73,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['usuario_email'] = $email;
             $_SESSION['usuario_setor'] = $setor;
 
+            historico_registrar(
+                'atualizou',
+                'Perfil',
+                'Atualizou os próprios dados de perfil.',
+                $nome,
+                usuario_id()
+            );
+
             flash('sucesso', 'Seus dados foram atualizados.');
             redirecionar('perfil.php');
         }
@@ -101,6 +109,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->prepare("UPDATE usuarios SET senha = ? WHERE id = ?")
                 ->execute([password_hash($nova, PASSWORD_DEFAULT), usuario_id()]);
+
+            historico_registrar(
+                'senha',
+                'Perfil',
+                'Alterou a própria senha de acesso.',
+                (string)($usuario['nome'] ?? ''),
+                usuario_id()
+            );
 
             session_regenerate_id(true);
 

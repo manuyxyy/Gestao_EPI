@@ -94,6 +94,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pdo->commit();
 
+        historico_registrar(
+            'devolveu',
+            'Devoluções',
+            'Registrou devolução de ' . $quantidade . ' unidade(s) de "' . $entrega['epi']
+                . '" (' . $entrega['funcionario'] . ') — estado: ' . mb_strtolower($estado) . '.',
+            (string)$entrega['epi'],
+            (int)$entrega['id_epi']
+        );
+
         flash(
             'sucesso',
             'Devolução registrada: ' . $quantidade . ' un. de "' . $entrega['epi']

@@ -148,6 +148,63 @@ CREATE TABLE IF NOT EXISTS movimentacoes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
+-- HISTÓRICO DE AÇÕES (auditoria)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS historico (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario     INT DEFAULT NULL,
+    usuario_nome   VARCHAR(100) NOT NULL,
+    usuario_email  VARCHAR(100) DEFAULT NULL,
+    usuario_perfil VARCHAR(30) NOT NULL DEFAULT 'Sistema',
+    acao           VARCHAR(30) NOT NULL,
+    modulo         VARCHAR(50) NOT NULL,
+    entidade       VARCHAR(150) DEFAULT NULL,
+    entidade_id    INT DEFAULT NULL,
+    descricao      TEXT NOT NULL,
+    ip             VARCHAR(45) DEFAULT NULL,
+    criado_em      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_historico_data (criado_em),
+    KEY idx_historico_usuario (id_usuario),
+    KEY idx_historico_modulo (modulo),
+    KEY idx_historico_acao (acao),
+    CONSTRAINT fk_historico_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuarios (id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- SOLICITAÇÕES DE REPOSIÇÃO (almoxarifado → gestor)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS solicitacoes_reposicao (
+    id                    INT AUTO_INCREMENT PRIMARY KEY,
+    id_epi                INT NOT NULL,
+    id_solicitante        INT DEFAULT NULL,
+    solicitante_nome      VARCHAR(100) NOT NULL,
+    solicitante_email     VARCHAR(100) DEFAULT NULL,
+    solicitante_perfil    VARCHAR(30) NOT NULL DEFAULT 'Almoxarifado',
+    quantidade_solicitada INT NOT NULL DEFAULT 1,
+    quantidade_estoque    INT NOT NULL DEFAULT 0,
+    quantidade_minima     INT NOT NULL DEFAULT 5,
+    prioridade            VARCHAR(20) NOT NULL DEFAULT 'Média',
+    observacao            TEXT DEFAULT NULL,
+    status                VARCHAR(20) NOT NULL DEFAULT 'Aberta',
+    resposta              TEXT DEFAULT NULL,
+    atendido_por          INT DEFAULT NULL,
+    atendido_por_nome     VARCHAR(100) DEFAULT NULL,
+    atendido_em           DATETIME DEFAULT NULL,
+    criado_em             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em         DATETIME DEFAULT NULL,
+    KEY idx_solic_data (criado_em),
+    KEY idx_solic_status (status),
+    KEY idx_solic_epi (id_epi),
+    CONSTRAINT fk_solic_epi FOREIGN KEY (id_epi)
+        REFERENCES epis (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_solic_solicitante FOREIGN KEY (id_solicitante)
+        REFERENCES usuarios (id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_solic_atendido FOREIGN KEY (atendido_por)
+        REFERENCES usuarios (id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
 -- ACESSO INICIAL
 -- E-mail: emanuelle.email@episafe.com
 -- Senha:  Mf/1426**   (TROQUE NO PRIMEIRO ACESSO em Meu perfil)

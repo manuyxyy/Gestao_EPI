@@ -94,6 +94,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pdo->commit();
 
+        historico_registrar(
+            'entregou',
+            'Entregas',
+            'Entregou ' . $quantidade . ' unidade(s) de "' . $nomeEpi
+                . '" para ' . $nomeFuncionario . '.',
+            (string)$nomeEpi,
+            $epi
+        );
+
         flash(
             'sucesso',
             'Entrega registrada: ' . $quantidade . ' un. de "' . $nomeEpi

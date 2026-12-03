@@ -81,6 +81,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pdo->commit();
 
+        historico_registrar(
+            $tipo === 'Entrada' ? 'entrada' : 'saida',
+            'Estoque',
+            ($tipo === 'Entrada' ? 'Registrou entrada de ' : 'Registrou saída de ')
+                . $quantidade . ' unidade(s) de "' . $nomeEpi . '".'
+                . ($observacao !== '' ? ' Observação: ' . $observacao : ''),
+            (string)$nomeEpi,
+            $epiId
+        );
+
         flash(
             'sucesso',
             ($tipo === 'Entrada' ? 'Entrada' : 'Saída') . ' de ' . $quantidade
@@ -342,6 +352,31 @@ cabecalho(
                                     <a class="botao botao-ghost" href="epis.php?editar=<?= (int)$item['id'] ?>" title="Editar EPI">
                                         <?= icone('editar', 15) ?>
                                     </a>
+                                    <?php if (
+                                        $item['situacao'] !== 'ok'
+                                        && in_array(perfil_atual(), ['Administrador', 'Almoxarifado'], true)
+                                    ): ?>
+                                        <?php if (solicitacao_epi_pendente((int)$item['id'])): ?>
+                                            <span class="status status-info">Solicitação aberta</span>
+                                        <?php else: ?>
+                                            <?php
+                                            $sugestao = max((int)$item['minimo'] - (int)$item['quantidade'], 1);
+                                            $prioridadeSugerida = (int)$item['quantidade'] <= 0 ? 'Urgente' : 'Alta';
+                                            ?>
+                                            <form method="POST" action="solicitacoes.php">
+                                                <?= csrf_campo() ?>
+                                                <input type="hidden" name="acao" value="criar">
+                                                <input type="hidden" name="epi_id" value="<?= (int)$item['id'] ?>">
+                                                <input type="hidden" name="quantidade" value="<?= $sugestao ?>">
+                                                <input type="hidden" name="prioridade" value="<?= h($prioridadeSugerida) ?>">
+                                                <input type="hidden" name="observacao"
+                                                       value="Solicitação gerada a partir do controle de estoque.">
+                                                <button type="submit" class="botao botao-sm">
+                                                    <?= icone('solicitacoes', 15) ?> Solicitar reposição
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>

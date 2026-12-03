@@ -69,6 +69,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $status,
             ]);
 
+            historico_registrar(
+                'criou',
+                'Usuários',
+                'Cadastrou o usuário "' . $nome . '" com perfil ' . rotulo_perfil($tipoAcesso) . '.',
+                $nome,
+                (int)$pdo->lastInsertId()
+            );
+
             flash('sucesso', 'Usuário "' . $nome . '" cadastrado com sucesso.');
             redirecionar('usuarios.php');
         }
@@ -175,6 +183,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['perfil'] = $tipoAcesso;
             }
 
+            historico_registrar(
+                'atualizou',
+                'Usuários',
+                'Atualizou o usuário "' . $nome . '" (perfil ' . rotulo_perfil($tipoAcesso)
+                    . ', situação ' . $status . ').'
+                    . ($senha !== '' ? ' A senha foi redefinida.' : ''),
+                $nome,
+                $id
+            );
+
             flash('sucesso', 'Dados de "' . $nome . '" atualizados.');
             redirecionar('usuarios.php');
         }
@@ -216,6 +234,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE usuarios SET status = ? WHERE id = ?")
                 ->execute([$novoStatus, $id]);
 
+            historico_registrar(
+                'atualizou',
+                'Usuários',
+                'Alterou a situação do usuário "' . $usuario['nome'] . '" para ' . $novoStatus . '.',
+                (string)$usuario['nome'],
+                $id
+            );
+
             flash('sucesso', 'Usuário "' . $usuario['nome'] . '" agora está ' . mb_strtolower($novoStatus) . '.');
             redirecionar('usuarios.php');
         }
@@ -240,6 +266,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->prepare("UPDATE usuarios SET senha = ? WHERE id = ?")
                 ->execute([password_hash($temporaria, PASSWORD_DEFAULT), $id]);
+
+            historico_registrar(
+                'senha',
+                'Usuários',
+                'Redefiniu a senha do usuário "' . $nomeUsuario . '" (senha temporária).',
+                (string)$nomeUsuario,
+                $id
+            );
 
             flash(
                 'aviso',
@@ -282,6 +316,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $pdo->prepare("DELETE FROM usuarios WHERE id = ?")->execute([$id]);
+
+            historico_registrar(
+                'excluiu',
+                'Usuários',
+                'Excluiu o usuário "' . $usuario['nome'] . '" (perfil '
+                    . rotulo_perfil($usuario['tipo_acesso']) . ').',
+                (string)$usuario['nome'],
+                $id
+            );
 
             flash('sucesso', 'Usuário "' . $usuario['nome'] . '" excluído.');
             redirecionar('usuarios.php');

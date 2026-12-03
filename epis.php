@@ -49,6 +49,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("DELETE FROM epis WHERE id = ?")->execute([$id]);
             $pdo->commit();
 
+            historico_registrar(
+                'excluiu',
+                'EPIs',
+                'Excluiu o EPI "' . $nomeEpi . '" do catálogo.',
+                (string)$nomeEpi,
+                $id
+            );
+
             flash('sucesso', 'EPI "' . $nomeEpi . '" excluído.');
             redirecionar('epis.php');
         }
@@ -85,6 +93,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $id,
             ]);
 
+            historico_registrar(
+                'atualizou',
+                'EPIs',
+                'Atualizou os dados do EPI "' . $nome . '".',
+                $nome,
+                $id
+            );
+
             flash('sucesso', 'EPI "' . $nome . '" atualizado.');
             redirecionar('epis.php');
         }
@@ -119,6 +135,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $pdo->commit();
+
+        historico_registrar(
+            'criou',
+            'EPIs',
+            'Adicionou o EPI "' . $nome . '" ao catálogo'
+                . ($qtdInicial > 0 ? ' com ' . $qtdInicial . ' unidade(s) inicial(is).' : '.'),
+            $nome,
+            $epiId
+        );
 
         flash('sucesso', 'EPI "' . $nome . '" cadastrado e adicionado ao estoque.');
         redirecionar('epis.php');

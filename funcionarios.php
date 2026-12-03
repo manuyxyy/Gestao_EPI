@@ -44,6 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->prepare("DELETE FROM funcionarios WHERE id = ?")->execute([$id]);
 
+            historico_registrar(
+                'excluiu',
+                'Funcionários',
+                'Excluiu o funcionário "' . $nomeFuncionario . '".',
+                (string)$nomeFuncionario,
+                $id
+            );
+
             flash('sucesso', 'Funcionário "' . $nomeFuncionario . '" excluído.');
             redirecionar('funcionarios.php');
         }
@@ -89,6 +97,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $id,
             ]);
 
+            historico_registrar(
+                'atualizou',
+                'Funcionários',
+                'Atualizou os dados do funcionário "' . $nome . '".',
+                $nome,
+                $id
+            );
+
             flash('sucesso', 'Funcionário "' . $nome . '" atualizado.');
             redirecionar('funcionarios.php');
         }
@@ -103,6 +119,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $cargo !== '' ? $cargo : null,
             $email !== '' ? $email : null,
         ]);
+
+        historico_registrar(
+            'criou',
+            'Funcionários',
+            'Adicionou o funcionário "' . $nome . '".',
+            $nome,
+            (int)$pdo->lastInsertId()
+        );
 
         flash('sucesso', 'Funcionário "' . $nome . '" cadastrado com sucesso.');
         redirecionar('funcionarios.php');

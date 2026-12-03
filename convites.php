@@ -28,15 +28,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $codigo = convite_gerar($perfil, $dias);
             $_SESSION['codigo_gerado'] = $codigo;
+            historico_registrar(
+                'criou',
+                'Códigos de acesso',
+                'Gerou um código de acesso para o perfil ' . rotulo_perfil($perfil)
+                    . ' com validade de ' . ($dias > 0 ? $dias . ' dia(s)' : 'sem expiração') . '.',
+                'Código ' . rotulo_perfil($perfil)
+            );
             flash('sucesso', 'Código gerado para ' . rotulo_perfil($perfil) . '. Envie-o ao usuário.');
         } elseif ($acao === 'revogar') {
-            if (convite_revogar((int)($_POST['id'] ?? 0))) {
+            $idConvite = (int)($_POST['id'] ?? 0);
+            if (convite_revogar($idConvite)) {
+                historico_registrar(
+                    'atualizou',
+                    'Códigos de acesso',
+                    'Revogou o código de acesso #' . $idConvite . '.',
+                    'Código #' . $idConvite,
+                    $idConvite
+                );
                 flash('sucesso', 'Código revogado. Ele não poderá mais ser usado.');
             } else {
                 flash('aviso', 'Este código não pode mais ser revogado.');
             }
         } elseif ($acao === 'excluir') {
-            if (convite_excluir((int)($_POST['id'] ?? 0))) {
+            $idConvite = (int)($_POST['id'] ?? 0);
+            if (convite_excluir($idConvite)) {
+                historico_registrar(
+                    'excluiu',
+                    'Códigos de acesso',
+                    'Excluiu o código de acesso #' . $idConvite . '.',
+                    'Código #' . $idConvite,
+                    $idConvite
+                );
                 flash('sucesso', 'Código excluído.');
             } else {
                 flash('aviso', 'Código não encontrado.');

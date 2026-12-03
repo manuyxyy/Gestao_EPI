@@ -1,0 +1,259 @@
+/* =========================================================
+   EpiSafe — assistente de suporte rápido
+   Carregado pelo layout nas telas internas.
+   ========================================================= */
+
+.suporte-bot-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 84px;
+    z-index: 204;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 12px 20px;
+    border: 2px solid #05070a;
+    border-radius: 30px;
+    background: #ffd400;
+    color: #05070a;
+    font: 700 15px/1 "Public Sans", "Segoe UI", Arial, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+}
+
+.suporte-bot-btn:hover {
+    background: #ffe680;
+}
+
+.suporte-bot-btn:focus-visible,
+.suporte-bot-fechar:focus-visible,
+.suporte-bot-form button:focus-visible,
+.suporte-bot-sugestoes button:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.suporte-bot-painel {
+    position: fixed;
+    right: 20px;
+    bottom: 148px;
+    z-index: 205;
+    display: flex;
+    flex-direction: column;
+    width: min(460px, calc(100vw - 32px));
+    max-height: min(680px, calc(100vh - 176px));
+    padding: 20px;
+    background: #121821;
+    color: #f7f9fc;
+    border: 2px solid #ffd400;
+    border-radius: 14px;
+    box-shadow: 0 24px 65px rgba(0, 0, 0, 0.85);
+    font: 400 15px/1.55 "Public Sans", "Segoe UI", Arial, sans-serif;
+}
+
+.suporte-bot-painel[hidden] {
+    display: none !important;
+}
+
+.suporte-bot-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.suporte-bot-head h2 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.suporte-bot-head p {
+    margin: 5px 0 0;
+    color: #c7d1de;
+    font-size: 13px;
+}
+
+.suporte-bot-fechar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    background: #05070a;
+    color: #ffd400;
+    border: 1px solid #ffd400;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.suporte-bot-log {
+    flex: 1 1 auto;
+    min-height: 220px;
+    max-height: 330px;
+    overflow-y: auto;
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid #667385;
+    border-radius: 8px;
+    background: #080b10;
+    scrollbar-width: thin;
+}
+
+.suporte-bot-msg {
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border-left: 4px solid #9fabbc;
+    border-radius: 8px;
+    background: #121821;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.suporte-bot-msg:last-child {
+    margin-bottom: 0;
+}
+
+.suporte-bot-msg strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #ffd400;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.suporte-bot-msg.voce {
+    border-left-color: #ffd400;
+    background: #2c2503;
+}
+
+.suporte-bot-msg a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    margin: 8px 8px 0 0;
+    padding: 5px 11px;
+    border: 1px solid #ffd400;
+    border-radius: 6px;
+    color: #ffd400;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.suporte-bot-msg a:hover {
+    background: #2c2503;
+}
+
+.suporte-bot-sugestoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.suporte-bot-sugestoes button {
+    min-height: 36px;
+    padding: 6px 11px;
+    border: 1px solid #9fabbc;
+    border-radius: 18px;
+    background: #05070a;
+    color: #f7f9fc;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.suporte-bot-sugestoes button:hover {
+    border-color: #ffd400;
+    color: #ffd400;
+}
+
+.suporte-bot-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.suporte-bot-form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 46px;
+    padding: 9px 12px;
+    border: 1px solid #9fabbc;
+    border-radius: 8px;
+    background: #080b10;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+}
+
+.suporte-bot-form input:focus {
+    border-color: #ffd400;
+    outline: 2px solid #ffd400;
+    outline-offset: 1px;
+}
+
+.suporte-bot-form button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    min-height: 46px;
+    border: 1px solid #ffd400;
+    border-radius: 8px;
+    background: #ffd400;
+    color: #05070a;
+    cursor: pointer;
+}
+
+.suporte-bot-form button:hover {
+    background: #ffe680;
+}
+
+.suporte-bot-footer {
+    margin-top: 12px;
+    color: #c7d1de;
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.suporte-bot-footer a {
+    color: #ffd400;
+    font-weight: 700;
+}
+
+@media (max-width: 520px) {
+    .suporte-bot-btn {
+        right: 12px;
+        bottom: 72px;
+        padding: 12px;
+    }
+
+    .suporte-bot-btn-texto {
+        display: none;
+    }
+
+    .suporte-bot-painel {
+        right: 12px;
+        bottom: 134px;
+        width: calc(100vw - 24px);
+        max-height: calc(100vh - 154px);
+        padding: 16px;
+    }
+
+    .suporte-bot-log {
+        min-height: 180px;
+        max-height: 42vh;
+    }
+}
+
+@media print {
+    .suporte-bot-btn,
+    .suporte-bot-painel {
+        display: none !important;
+    }
+}

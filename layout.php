@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/acessibilidade.php';
+require_once __DIR__ . '/suporte_bot.php';
 
 /**
  * Ícones SVG (traço) usados no sistema.
@@ -46,6 +47,8 @@ function icone(string $nome, int $tamanho = 18): string
         'olho-off'      => 'M3 3l18 18 M10.6 10.6a2 2 0 0 0 2.8 2.8 M9.9 5.2A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17.9 17.9 0 0 1-3.2 4.1 M6.6 6.6A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.4-.9',
         'refresh'       => 'M23 4v6h-6 M1 20v-6h6 M3.5 9a9 9 0 0 1 14.9-3.4L23 10 M1 14l4.6 4.4A9 9 0 0 0 20.5 15',
         'sino'          => 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9 M13.7 21a2 2 0 0 1-3.4 0',
+        'historico'     => 'M3 3v6h6 M3.5 9a9 9 0 1 1-.4 6 M12 7v5l3 2',
+        'solicitacoes'  => 'M9 3h6l1 3h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l1-3z M9 12h6 M9 16h4',
         'suporte'       => 'M4 13v-2a8 8 0 0 1 16 0v2 M4 13h3v6H5a1 1 0 0 1-1-1v-5z M20 13h-3v6h2a1 1 0 0 0 1-1v-5z M20 20a4 4 0 0 1-4 4h-3',
         'menu'          => 'M4 6h16 M4 12h16 M4 18h16',
     ];
@@ -81,6 +84,8 @@ function menu_do_sistema(): array
         'Controle' => [
             'validade.php'   => ['Validade dos CAs', 'validade'],
             'relatorios.php' => ['Relatórios', 'relatorios'],
+            'historico.php'   => ['Histórico de ações', 'historico'],
+            'solicitacoes.php' => ['Solicitações', 'solicitacoes'],
             'convites.php'   => ['Códigos de acesso', 'chave'],
         ],
         'Ajuda' => [
@@ -119,10 +124,13 @@ function cabecalho(string $titulo, string $descricao = '', string $acoes = ''): 
     echo '<style>' . estilo_base() . '</style>';
     echo '<script>' . acessibilidade_script_inicial() . '</script>';
     echo '<link rel="stylesheet" href="acessibilidade.css">';
+    echo '<link rel="stylesheet" href="suporte-bot.css">';
     echo '<script src="acessibilidade.js" defer></script>';
+    echo '<script src="suporte-bot.js" defer></script>';
     echo '</head><body class="app-body">';
 
     echo ferramentas_acessibilidade();
+    echo bot_suporte();
     echo '<a class="skip-link" href="#menu-lateral">Pular para o menu</a>';
     echo '<a class="skip-link skip-link-conteudo" href="#conteudo">Pular para o conteúdo</a>';
     echo '<div class="app-shell" data-app-shell>';
@@ -159,7 +167,17 @@ function cabecalho(string $titulo, string $descricao = '', string $acoes = ''): 
 
             echo '<a class="nav-link' . $ativo . '" href="' . h($arquivo) . '"' . $aria . '>';
             echo '<span class="nav-icon">' . icone($info[1], 18) . '</span>';
-            echo '<span>' . h($info[0]) . '</span>';
+            echo '<span>' . h($info[0]);
+
+            if ($arquivo === 'solicitacoes.php' && function_exists('solicitacoes_pendentes_total')) {
+                $pendentesMenu = solicitacoes_pendentes_total();
+
+                if ($pendentesMenu > 0) {
+                    echo '<span class="nav-badge">' . ($pendentesMenu > 99 ? '99+' : $pendentesMenu) . '</span>';
+                }
+            }
+
+            echo '</span>';
             echo '</a>';
         }
         echo '</div>';
@@ -174,6 +192,20 @@ function cabecalho(string $titulo, string $descricao = '', string $acoes = ''): 
     echo '<button type="button" class="menu-toggle" data-menu-abrir aria-controls="menu-lateral" aria-expanded="false" aria-label="Abrir menu lateral">' . icone('menu', 20) . '</button>';
 
     echo '<div class="topbar-right">';
+    if (perfil_pode_acessar('solicitacoes.php', $perfil)) {
+        $pendentesSolicitacoes = function_exists('solicitacoes_pendentes_total')
+            ? solicitacoes_pendentes_total()
+            : 0;
+        echo '<a class="topbar-notif" href="solicitacoes.php"'
+            . ' aria-label="Solicitações de reposição'
+            . ($pendentesSolicitacoes > 0 ? ': ' . $pendentesSolicitacoes . ' pendente(s)' : '')
+            . '" title="Solicitações de reposição">'
+            . icone('sino', 18)
+            . ($pendentesSolicitacoes > 0
+                ? '<span class="topbar-notif-badge">' . ($pendentesSolicitacoes > 99 ? '99+' : $pendentesSolicitacoes) . '</span>'
+                : '')
+            . '</a>';
+    }
     echo '<span class="topbar-date">' . icone('calendario', 15) . ' ' . date('d/m/Y') . '</span>';
 
     echo '<div class="user-menu" data-user-menu>';
@@ -387,6 +419,9 @@ a{color:var(--marca-600)}
 
 .topbar-right{display:flex;align-items:center;gap:18px}
 .topbar-date{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--suave);white-space:nowrap}
+.topbar-notif{position:relative;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--tinta);background:var(--papel);border:1px solid var(--borda);text-decoration:none}
+.topbar-notif:hover{border-color:var(--marca-600);color:var(--marca-700)}
+.topbar-notif-badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#c4372e;color:#fff;font-size:11px;font-weight:700;line-height:19px;text-align:center}
 
 .user-menu{position:relative}
 .user-trigger{
@@ -467,6 +502,7 @@ a{color:var(--marca-600)}
 }
 .nav-link:focus-visible{outline:3px solid var(--marca-500);outline-offset:1px}
 .nav-icon{display:inline-flex;flex:none;color:inherit}
+.nav-badge{display:inline-block;min-width:20px;margin-left:8px;padding:1px 6px;border-radius:10px;background:#c4372e;color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center}
 
 /* ---------- Conteúdo ---------- */
 .main-content{

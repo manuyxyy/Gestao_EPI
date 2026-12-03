@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/conexao.php';
+require_once __DIR__ . '/registros.php';
 
 date_default_timezone_set('America/Sao_Paulo');
 
@@ -322,6 +323,8 @@ function paginas_do_sistema(): array
         'convites.php',
         'validade.php',
         'relatorios.php',
+        'historico.php',
+        'solicitacoes.php',
         'perfil.php',
         'suporte.php',
     ];
@@ -344,6 +347,8 @@ function paginas_por_perfil(?string $perfil = null): array
             'epis.php',
             'validade.php',
             'relatorios.php',
+            'historico.php',
+            'solicitacoes.php',
             'perfil.php',
             'suporte.php',
         ],
@@ -355,6 +360,7 @@ function paginas_por_perfil(?string $perfil = null): array
             'epis.php',
             'estoque.php',
             'validade.php',
+            'solicitacoes.php',
             'perfil.php',
             'suporte.php',
         ],
